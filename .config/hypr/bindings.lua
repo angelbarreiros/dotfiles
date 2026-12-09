@@ -50,15 +50,63 @@ replace("SUPER + DELETE", "Force close window", "~/.config/hypr/force-close-acti
 replace("SUPER + SPACE", "Apps menu", "omarchy-menu toggle apps")
 replace("SUPER + ALT + SPACE", "Omarchy menu", "omarchy-menu toggle")
 
--- Move windows to workspaces silently, without following them.
+-- Numbers 1-3 are screens, not workspaces: 1 = laptop, 2 = top monitor,
+-- 3 = right monitor. Screens are matched by serial so dock connector renames
+-- (DP-9/DP-10...) don't swap them. When a screen isn't connected, the key falls
+-- back to Omarchy's per-monitor workspace slot. Keys 4-0 keep Omarchy's
+-- per-monitor workspaces (slot N of the focused screen).
+local screens = {
+  [1] = "^eDP",
+  [2] = "T3LMTJ005534", -- ASUS VZ27EHF above the laptop
+  [3] = "T3LMTJ005105", -- ASUS VZ27EHF to the right
+}
+
+local function find_screen(index)
+  local pattern = screens[index]
+  if not pattern then
+    return nil
+  end
+
+  for _, monitor in ipairs(hl.get_monitors()) do
+    if monitor.name:match(pattern) or (monitor.description or ""):find(pattern, 1, true) then
+      return monitor
+    end
+  end
+
+  return nil
+end
+
 for index = 1, 10 do
   local code = "code:" .. (index + 9)
-  local keys = "SUPER + SHIFT + " .. code
-  hl.unbind(keys)
-  o.bind(keys, "Move window to workspace " .. index, hl.dsp.window.move({
-    workspace = tostring(index),
-    follow = false,
-  }))
+  local focus_slot = o.workspaces.focus(index)
+  local move_slot = o.workspaces.move_window(index, false)
+
+  -- SUPER+N: jump to that screen (keeps whatever workspace it is showing).
+  hl.unbind("SUPER + " .. code)
+  o.bind("SUPER + " .. code, "Focus screen / workspace " .. index, function()
+    local monitor = find_screen(index)
+    if monitor then
+      hl.dispatch(hl.dsp.focus({ monitor = monitor.name }))
+    else
+      focus_slot()
+    end
+  end)
+
+  -- SUPER+SHIFT+N: send the window to that screen silently, without following.
+  hl.unbind("SUPER + SHIFT + " .. code)
+  o.bind("SUPER + SHIFT + " .. code, "Move window to screen / workspace " .. index, function()
+    local monitor = find_screen(index)
+    local window = hl.get_active_window()
+    if monitor and window and monitor.active_workspace then
+      hl.dispatch(hl.dsp.window.move({
+        workspace = tostring(monitor.active_workspace.id),
+        follow = false,
+        window = "address:" .. window.address,
+      }))
+    else
+      move_slot()
+    end
+  end)
 end
 
 replace("SUPER + SHIFT + S", "Move window to scratchpad", hl.dsp.window.move({

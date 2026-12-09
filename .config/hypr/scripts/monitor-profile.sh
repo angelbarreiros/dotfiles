@@ -189,43 +189,21 @@ apply_monitor() {
     hyprctl eval "hl.monitor({ output = \"$output\", mode = \"$mode\", position = \"$position\", scale = $scale })" >/dev/null
 }
 
-focus_workspace() {
-    local workspace="$1"
-
-    hyprctl dispatch "hl.dsp.focus({ workspace = \"$workspace\" })" >/dev/null || true
+sync_workspaces() {
+    # Omarchy 4 owns workspace placement: each physical monitor gets its own
+    # block (laptop 1-10, then 11-20, 21-30...) and SUPER+N goes to slot N of
+    # the focused monitor. Pinning global workspace numbers here fights that
+    # and makes monitors swap or share workspaces, so only ask it to reconcile.
+    hyprctl eval "o.workspaces.reconcile()" >/dev/null 2>&1 || true
 }
 
-set_workspace_rule() {
-    local workspace="$1"
+show_slot() {
+    local slot="$1"
     local monitor="$2"
 
-    # Keep the assignment declarative so a monitor wake/reload does not leave
-    # the workspace on whichever monitor Hyprland chose temporarily.
-    hyprctl eval "hl.workspace_rule({ workspace = \"$workspace\", monitor = \"$monitor\", default = true })" >/dev/null || true
-}
-
-move_current_workspace_to_monitor() {
-    local monitor="$1"
-
-    hyprctl dispatch "hl.dsp.workspace.move({ monitor = \"$monitor\" })" >/dev/null || true
-}
-
-pin_workspace_to_monitor() {
-    local workspace="$1"
-    local monitor="$2"
-
-    set_workspace_rule "$workspace" "$monitor"
-    focus_workspace "$workspace"
-    sleep 0.05
-    move_current_workspace_to_monitor "$monitor"
-}
-
-pin_single_external_workspaces() {
-    local external_name="$1"
-
-    pin_workspace_to_monitor 1 "$INTERNAL_MONITOR"
-    pin_workspace_to_monitor 2 "$external_name"
-    focus_workspace 1
+    # Put a screen on workspace slot N of its own block, so the bar label
+    # matches the screen number used by SUPER+N (1 laptop, 2 top, 3 right).
+    hyprctl dispatch "o.workspaces.focus($slot, \"$monitor\")" >/dev/null 2>&1 || true
 }
 
 notify_profile() {
@@ -288,10 +266,10 @@ apply_work() {
     apply_monitor "$above_name" "$above_mode" "0x0" "$above_scale"
     apply_monitor "$right_name" "$right_mode" "${above_width}x0" "$right_scale"
     apply_monitor "$INTERNAL_MONITOR" "$laptop_mode" "${laptop_x}x${laptop_y}" "$laptop_scale"
-    pin_workspace_to_monitor 1 "$INTERNAL_MONITOR"
-    pin_workspace_to_monitor 2 "$above_name"
-    pin_workspace_to_monitor 3 "$right_name"
-    focus_workspace 1
+    sync_workspaces
+    show_slot 2 "$above_name"
+    show_slot 3 "$right_name"
+    show_slot 1 "$INTERNAL_MONITOR"
     notify_profile "Work"
     echo "Applied work profile"
 }
@@ -309,7 +287,9 @@ apply_home() {
 
     apply_monitor "$external_name" "$external_mode" "0x0" "1"
     apply_monitor "$INTERNAL_MONITOR" "$laptop_mode" "0x${external_height}" "$LAPTOP_SCALE"
-    pin_single_external_workspaces "$external_name"
+    sync_workspaces
+    show_slot 2 "$external_name"
+    show_slot 1 "$INTERNAL_MONITOR"
     notify_profile "Home"
     echo "Applied home profile"
 }
@@ -326,7 +306,9 @@ apply_travel() {
 
     apply_monitor "$INTERNAL_MONITOR" "$laptop_mode" "0x0" "$LAPTOP_SCALE"
     apply_monitor "$external_name" "$external_mode" "${LAPTOP_LOGICAL_WIDTH}x0" "1"
-    pin_single_external_workspaces "$external_name"
+    sync_workspaces
+    show_slot 2 "$external_name"
+    show_slot 1 "$INTERNAL_MONITOR"
     notify_profile "Travel"
     echo "Applied travel profile"
 }
