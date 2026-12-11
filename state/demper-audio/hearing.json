@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "target": 80,
+  "devices": {
+    "bluetooth:MOMENTUM 4": {
+      "sensitivity": 106,
+      "reference": "0dBFS",
+      "origin": "ai",
+      "model": "Sennheiser MOMENTUM 4 Wireless",
+      "source": "https://content.abt.com/documents/143883/M4AEBT-spec-sheet.pdf",
+      "confidence": "high",
+      "note": "Ficha técnica de Sennheiser: 106 dB SPL (1 kHz / 0 dBFS)."
+    }
+  }
+}

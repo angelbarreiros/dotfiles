@@ -279,6 +279,15 @@ if command -v systemctl >/dev/null 2>&1; then
     systemctl --user restart stay-awake-mute-pwas.service || true
 fi
 
+HEARING_STATE_SRC="$SCRIPT_DIR/state/demper-audio/hearing.json"
+HEARING_STATE_DEST="${XDG_STATE_HOME:-$HOME/.local/state}/demper-audio/hearing.json"
+if [[ -f "$HEARING_STATE_SRC" && ! -e "$HEARING_STATE_DEST" ]]; then
+    echo
+    echo "Seeding hearing protection devices..."
+    # Only when missing: the audio panel adds devices to this file as it learns them.
+    install -D -m 0644 "$HEARING_STATE_SRC" "$HEARING_STATE_DEST"
+fi
+
 if command -v update-desktop-database >/dev/null 2>&1; then
     echo
     echo "Updating desktop app database..."

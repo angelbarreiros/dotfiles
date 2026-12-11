@@ -1,0 +1,22 @@
+{
+  "hearing.title": "Protección auditiva",
+  "hearing.noOutput": "Ninguna salida seleccionada",
+  "hearing.searching": "Buscando %1 en internet…",
+  "hearing.searchingShort": "Buscando…",
+  "hearing.noData": "%1: sensibilidad desconocida. Búscala o ponla a mano.",
+  "hearing.notHeadphones": "%1: el nivel depende de lo que conectes. Pon la sensibilidad a mano tras medir.",
+  "hearing.passiveOnly": "Solo hay un dato pasivo (%1 dB @ %2), que no sirve para fijar el tope. Ponlo a mano.",
+  "hearing.sensitivity": "%1 · %2 dB SPL a 0 dBFS · %3",
+  "hearing.origin.ai": "encontrado por Claude",
+  "hearing.origin.manual": "puesto a mano",
+  "hearing.limit": "Límite",
+  "hearing.cap": "Volumen máx. %1%",
+  "hearing.now": "ahora ≤ %1 dB SPL",
+  "hearing.lower": "Bajar la sensibilidad 1 dB",
+  "hearing.raise": "Subir la sensibilidad 1 dB",
+  "hearing.lookup": "Buscar",
+  "hearing.lookupTip": "Pedir a Claude que busque en internet los dB SPL a 0 dBFS de este modelo",
+  "hearing.error": "Búsqueda fallida: %1",
+  "hearing.limitLower": "Bajar el límite 1 dB",
+  "hearing.limitRaise": "Subir el límite 1 dB"
+}
