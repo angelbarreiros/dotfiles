@@ -82,10 +82,12 @@ for index = 1, 10 do
   local move_slot = o.workspaces.move_window(index, false)
 
   -- SUPER+N: jump to that screen (keeps whatever workspace it is showing).
+  -- If that screen is already focused (e.g. laptop only), go to slot N on it
+  -- instead, otherwise the key would do nothing.
   hl.unbind("SUPER + " .. code)
   o.bind("SUPER + " .. code, "Focus screen / workspace " .. index, function()
     local monitor = find_screen(index)
-    if monitor then
+    if monitor and not monitor.focused then
       hl.dispatch(hl.dsp.focus({ monitor = monitor.name }))
     else
       focus_slot()
@@ -97,7 +99,7 @@ for index = 1, 10 do
   o.bind("SUPER + SHIFT + " .. code, "Move window to screen / workspace " .. index, function()
     local monitor = find_screen(index)
     local window = hl.get_active_window()
-    if monitor and window and monitor.active_workspace then
+    if monitor and not monitor.focused and window and monitor.active_workspace then
       hl.dispatch(hl.dsp.window.move({
         workspace = tostring(monitor.active_workspace.id),
         follow = false,
