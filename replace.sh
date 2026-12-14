@@ -288,6 +288,12 @@ if [[ -f "$HEARING_STATE_SRC" && ! -e "$HEARING_STATE_DEST" ]]; then
     install -D -m 0644 "$HEARING_STATE_SRC" "$HEARING_STATE_DEST"
 fi
 
+if command -v xdg-mime >/dev/null 2>&1 && [[ -f /usr/share/applications/folio.desktop ]]; then
+    echo
+    echo "Setting Folio as the default file manager..."
+    xdg-mime default folio.desktop inode/directory
+fi
+
 if command -v update-desktop-database >/dev/null 2>&1; then
     echo
     echo "Updating desktop app database..."
